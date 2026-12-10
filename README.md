@@ -1,72 +1,66 @@
-# Guarded Business Research Agent | AI Agent with Safety Guardrails
+# Guarded Business Research Agent | Safe & Evaluated Autonomous AI
 
-**Guarded Business Research Agent** is an autonomous AI-powered research system designed to perform company research while operating within predefined safety and execution constraints.
+An autonomous AI-powered business research agent designed to perform company research through live web search and website scraping while operating within predefined safety constraints.
 
-The agent accepts a company name, conducts web searches, extracts relevant website information, and generates a structured one-page business brief.
-
-Unlike a basic research agent, this implementation introduces four safety guardrails to control execution limits, restrict tool access, manage API costs, and require human approval before publishing the generated report.
+The system researches a given company, generates a structured one-page business brief, enforces four safety guardrails, and evaluates its reliability using a 10-question benchmark.
 
 ---
 
 ## Project Overview
 
-Autonomous AI agents can perform complex tasks independently, but unrestricted execution can introduce risks such as infinite reasoning loops, unauthorized tool usage, excessive API consumption, and unintended publishing.
+Autonomous AI agents can independently search for information, execute tools, and generate reports. However, without appropriate controls, they may encounter problems such as infinite execution loops, unauthorized tool usage, excessive API costs, and unintended actions.
 
-This project addresses these challenges by introducing a controlled execution framework around an AI-powered business research workflow.
+The Guarded Business Research Agent addresses these challenges by introducing a safety-controlled research workflow and an evaluation framework.
 
-Given a company name, the agent researches the company and generates a business brief covering:
+Given a company name, the agent researches and generates a business brief covering:
 
 1. **Products and Services:** What the company sells or offers.
-2. **Target Customers:** The primary customer segments the company serves.
-3. **Online Presence:** The company's website and relevant digital platforms.
+2. **Target Customers:** The customer segments the company serves.
+3. **Online Presence:** Its official website and relevant digital platforms.
 4. **Growth Opportunities:** Three potential strategies for business growth.
 
-All factual research claims are required to include `[Source: URL]` references.
+Every factual research claim is required to include a `[Source: URL]` reference. Information that cannot be verified should be identified rather than presented as fact.
 
 ## Key Features
 
-- **Autonomous Company Research:** Performs multi-step company research using an LLM-driven workflow.
-- **Live Web Search:** Retrieves relevant information through DuckDuckGo Search.
-- **Website Content Extraction:** Scrapes selected webpages using Requests and BeautifulSoup.
-- **Restricted Tool Execution:** Allows only explicitly approved research tools.
-- **Execution Step Limitation:** Prevents the agent from running indefinitely.
-- **API Cost Monitoring:** Tracks estimated token usage costs and enforces a predefined spending limit.
-- **Human-in-the-Loop Approval:** Requires explicit user confirmation before saving the final business brief.
-- **Fallback Report Generation:** Attempts to generate a final brief when the execution limit is reached or an invalid tool call occurs.
+- **Autonomous Web Research:** Collects company information through multiple search and scraping operations.
+- **AI-Powered Analysis:** Uses an LLM to analyze retrieved information and generate structured business briefs.
+- **Four Safety Guardrails:** Controls execution steps, tool permissions, API spending, and final approval.
+- **Human-in-the-Loop Workflow:** Requires user confirmation before saving the generated report.
+- **Fallback Mechanism:** Attempts to generate a final report when execution limits or invalid tool calls interrupt the research process.
+- **Agent Evaluation Benchmark:** Tests the agent against ten company research questions.
+- **Performance Measurement:** Evaluates accuracy, average API cost, and execution time.
 
-## Safety Architecture – The Four Guardrails
+---
 
-The main objective of this quest is to make autonomous AI execution more controlled, predictable, and cost-aware.
+## Quest 2 – Safety Guardrails
 
-The agent implements four independent guardrails.
+The second quest focused on making autonomous AI execution safer, more controlled, and predictable.
+
+Four independent guardrails were implemented to restrict the agent's behavior.
 
 | No. | Guardrail | Implementation | Purpose |
 |---|---|---|---|
-| 1 | Step Limit | `MAX_STEPS` | Prevents infinite execution loops. |
+| 1 | Step Limit | `MAX_STEPS` | Prevents infinite reasoning loops. |
 | 2 | Allowed-Tool List | `ALLOWED_TOOLS` | Blocks unauthorized tool execution. |
-| 3 | Cost Cap | `MAX_COST_USD` | Stops execution when the estimated API cost exceeds the configured limit. |
-| 4 | Human Approval | CLI confirmation (`y/n`) | Prevents saving the final report without user approval. |
+| 3 | Cost Cap | `MAX_COST_USD` | Stops execution when the configured API cost limit is exceeded. |
+| 4 | Human Approval | CLI `y/n` confirmation | Requires user approval before saving the final report. |
 
 ### 1. Step Limit
 
 The agent is restricted to a predefined maximum number of execution steps.
 
-```python
-MAX_STEPS = 5
-```
-
 **How it works:**
+- Maintains a counter for agent execution steps.
+- Increments the counter during the research loop.
+- Stops further tool execution when the maximum limit is reached.
+- Attempts to generate a final report using the information already collected.
 
-- The agent maintains a count of its execution steps.
-- Each iteration increases the step counter.
-- Once the maximum limit is reached, further tool execution is stopped.
-- The system attempts to generate the final business brief using the information already collected.
-
-**Purpose:** Prevents infinite reasoning loops and uncontrolled agent execution.
+**Objective:** Prevent uncontrolled execution and infinite reasoning loops.
 
 ### 2. Allowed-Tool List
 
-The agent is restricted to a predefined set of tools.
+The agent can execute only the tools explicitly permitted by the application.
 
 ```python
 ALLOWED_TOOLS = {
@@ -76,34 +70,27 @@ ALLOWED_TOOLS = {
 ```
 
 **How it works:**
+- Validates every requested tool call.
+- Executes tools included in the approved list.
+- Rejects unauthorized tool requests.
 
-- The LLM can request tool execution.
-- The application checks whether the requested tool exists in the approved list.
-- Authorized tools are executed normally.
-- Unauthorized tool calls are rejected.
-
-**Purpose:** Ensures the agent operates only within its intended research capabilities.
+**Objective:** Restrict the agent to its intended research capabilities.
 
 ### 3. Cost Cap
 
-The agent monitors estimated API usage costs during execution.
-
-```python
-MAX_COST_USD = 0.05
-```
+The application monitors estimated API usage costs throughout the research process.
 
 **How it works:**
+- Tracks token consumption during model interactions.
+- Calculates the estimated API cost.
+- Maintains a cumulative cost value.
+- Halts execution if the configured spending threshold is exceeded.
 
-- Token usage is tracked for each interaction.
-- The estimated cost is calculated and added to the running total.
-- The application compares the accumulated cost against the configured limit.
-- If the limit is exceeded, the agent halts further execution.
-
-**Purpose:** Prevents uncontrolled API consumption and helps keep research operations within a predefined budget.
+**Objective:** Prevent excessive API usage and maintain cost-controlled execution.
 
 ### 4. Human Approval
 
-The agent requires explicit user approval before saving the generated business brief.
+The agent requires explicit user confirmation before saving the generated business brief.
 
 Example:
 
@@ -112,26 +99,75 @@ Do you want to save the generated brief? (y/n):
 ```
 
 **How it works:**
+- Displays the generated business brief.
+- Requests user confirmation.
+- Saves the report to `approved_brief.txt` only when the user approves.
 
-- The agent completes the research and generates the final brief.
-- The CLI displays an approval prompt.
-- If the user enters `y`, the brief is saved to `approved_brief.txt`.
-- If the user enters `n`, the brief is not saved.
+**Objective:** Keep the user in control of the final saving or publishing decision.
 
-**Purpose:** Keeps the user in control of the final publishing or saving decision.
+### Additional Mechanism – Fallback Generation
 
-## Additional Safety Mechanism – Fallback Generation
+The system also includes a fallback mechanism that attempts to generate the final brief when:
 
-Apart from the four primary guardrails, the project includes a fallback mechanism.
+- The maximum execution step limit is reached.
+- The model generates an invalid or unsupported tool call.
 
-The fallback attempts to generate the final business brief when:
+This helps the agent recover from certain execution interruptions using the research information already collected.
 
-- The agent reaches its maximum execution step limit.
-- The model produces an invalid or unsupported tool call.
+**Quest 2 Demonstration:** [View Safety Guardrail Execution Logs](docs.google.com/document/d/1Crg9GgXiBP97yyS9-k29MsK-YahZnsG6ztDgzaGzpOQ/edit?usp=sharing)
 
-This allows the system to attempt to produce a useful report using the research information already collected instead of continuing an invalid execution cycle.
+---
 
-*Note: Fallback generation is an attempt to produce a report, not a guarantee that sufficient verified information will always be available.*
+## Quest 3 – Agent Evaluation and Benchmarking
+
+The third quest focused on evaluating the reliability and performance of the guarded research agent.
+
+A benchmark consisting of **10 test questions** was created to assess the agent's behavior across different research scenarios.
+
+### Evaluation Dataset
+
+The benchmark contains:
+
+- **9 real companies:** Used to evaluate the agent's ability to retrieve and analyze information about existing businesses.
+- **1 fictional company:** Used to test whether the agent can handle unavailable or unverifiable company information without confidently presenting fabricated facts.
+
+### Evaluation Metrics
+
+The agent was evaluated using three primary performance metrics.
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 90% (9/10 correct) |
+| Average API Cost | $0.00065 per task |
+| Average Execution Time | Approximately 43 seconds per task |
+| Benchmark Size | 10 test cases |
+
+### Understanding the Results
+
+**1. Accuracy – 90%**
+
+The agent achieved 9 correct results out of 10 benchmark questions, demonstrating its ability to research companies and generate relevant business information across the tested cases.
+
+**2. Average API Cost – $0.00065**
+
+The average estimated API cost was approximately $0.00065 per task, indicating low API consumption during the benchmark runs.
+
+**3. Average Execution Time – Approximately 43 Seconds**
+
+The agent took approximately 43 seconds per task on average to perform research and generate the final business brief.
+
+### Evaluation Significance
+
+The benchmark helps assess more than just the agent's ability to generate text. It also provides insight into:
+
+- Research accuracy across different companies.
+- Handling of fictional or unverifiable entities.
+- API cost efficiency.
+- Execution time and overall workflow performance.
+
+**Quest 3 Demonstration:** [View Full Evaluation Data and Analysis](https://docs.google.com/document/d/18m4SR3wljuuVQJR6CUsqig4AcGdpzZrvnpcWHFl7j4M/edit?usp=sharing)
+
+---
 
 ## Technology Stack
 
@@ -139,37 +175,31 @@ This allows the system to attempt to produce a useful report using the research 
 |---|---|
 | Python | Core application development |
 | Groq API | LLM inference and AI interaction |
-| GPT-OSS 120B | Language model used for agent reasoning |
+| GPT-OSS 120B | Language model used for research and reasoning |
 | DuckDuckGo Search (`ddgs`) | Live web search |
 | Requests | Retrieving webpage content |
 | BeautifulSoup4 | HTML parsing and text extraction |
 | Python-dotenv | Environment variable management |
 
+---
+
 ## System Workflow
 
-The application follows a controlled agent execution cycle.
+The application follows a controlled research and evaluation workflow.
 
-1. **User Input:** The user enters a company name to initiate research.
+1. **User Input:** The user enters a company name.
+2. **Research Initialization:** The application initializes the approved tools, execution limit, and cost tracking.
+3. **AI Reasoning:** The language model determines which research action is required.
+4. **Tool Validation:** Each requested tool is checked against the allowed-tool list.
+5. **Information Retrieval:** Authorized search and scraping tools collect company information.
+6. **Guardrail Monitoring:** Execution steps and estimated API costs are monitored.
+7. **Brief Generation:** The AI generates a structured business report with source references.
+8. **Human Approval:** The user reviews the report and decides whether to save it.
+9. **Evaluation:** The separate evaluation script runs the benchmark and measures the agent's performance.
 
-2. **Research Initialization:** The application initializes execution limits, approved tools, and cost tracking.
-
-3. **LLM Reasoning:** The language model analyzes the research requirements and determines the next action.
-
-4. **Tool Validation:** The application checks whether the requested tool is included in the allowed-tool list.
-
-5. **Tool Execution:** Authorized search and scraping functions retrieve relevant company information.
-
-6. **Guardrail Monitoring:** The application monitors execution steps and estimated API costs throughout the workflow.
-
-7. **Final Brief Generation:** The agent generates a structured business report using the available research context. Fallback generation is attempted when applicable.
-
-8. **Human Approval:** The CLI requests explicit user confirmation before saving the report.
-
-9. **Output Storage:** If approved, the final business brief is saved to `approved_brief.txt`.
+---
 
 ## Installation and Setup
-
-Follow these steps to run the project locally.
 
 ### Prerequisites
 
@@ -184,15 +214,13 @@ Follow these steps to run the project locally.
 git clone https://github.com/areeb07-star/Guarded-Business-Agent.git
 ```
 
-Navigate to the project directory:
+Navigate into the project directory:
 
 ```bash
 cd Guarded-Business-Agent
 ```
 
 ### 2. Install Dependencies
-
-Install the required Python packages:
 
 ```bash
 pip install groq ddgs requests beautifulsoup4 python-dotenv
@@ -208,43 +236,49 @@ Add your Groq API key:
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-You can obtain an API key from the [Groq Console](https://console.groq.com/).
+Generate your API key from the [Groq Console](https://console.groq.com/).
 
-**Security Note:** Never upload your API key or `.env` file to a public GitHub repository.
+**Security Note:** Never upload your `.env` file or expose your API credentials in a public repository.
 
-### 4. Run the Agent
+Add the following entries to `.gitignore`:
 
-Execute the main application:
+```gitignore
+.env
+__pycache__/
+*.pyc
+venv/
+approved_brief.txt
+```
+
+### 4. Run the Business Research Agent (Quest 2)
+
+Execute:
 
 ```bash
 python guarded_agent.py
 ```
 
-### 5. Enter a Company Name
+Enter a company name when prompted.
 
-When prompted, enter the company you want to research.
-
-For example:
+Example:
 
 ```text
 Enter a company name to research: Nike
 ```
 
-The agent will begin researching the company while enforcing the configured safety guardrails.
+The agent will begin researching the company while enforcing all four safety guardrails.
 
-## Demo and Execution Logs
+### 5. Run the Evaluation Benchmark (Quest 3)
 
-Terminal execution logs demonstrating the four guardrails are documented separately.
+Execute:
 
-**Demo Documentation:** [View Guardrail Execution Logs](https://docs.google.com/document/d/1Crg9GgXiBP97yyS9-k29MsK-YahZnsG6ztDgzaGzpOQ/edit?usp=sharing)
+```bash
+python evaluate.py
+```
 
-The demonstration should include examples of:
+The evaluation script runs the configured benchmark and measures the agent's accuracy, estimated API cost, and execution time.
 
-- Maximum execution step enforcement.
-- Unauthorized tool-call rejection.
-- API cost limit enforcement.
-- Human approval before saving the report.
-- Fallback report generation.
+---
 
 ## Project Structure
 
@@ -252,7 +286,10 @@ The demonstration should include examples of:
 Guarded-Business-Agent/
 │
 ├── guarded_agent.py
-│   └── Main agent implementation and safety guardrails
+│   └── Main AI agent implementation and safety guardrails
+│
+├── evaluate.py
+│   └── Evaluation benchmark and performance measurement
 │
 ├── .env
 │   └── API credentials (excluded from Git)
@@ -261,38 +298,41 @@ Guarded-Business-Agent/
 │   └── Excludes sensitive and unnecessary files
 │
 ├── approved_brief.txt
-│   └── Generated report (created after approval)
+│   └── Generated business report (created after approval)
 │
 └── README.md
     └── Project documentation
 ```
 
+---
+
 ## Key Learning Outcomes
 
-Through this project, the following concepts were explored:
+Through Quest 2 and Quest 3, the project provided practical experience with:
 
-- Implementing safety mechanisms in autonomous AI agents.
-- Understanding controlled LLM tool execution.
-- Restricting agent capabilities through tool validation.
-- Managing execution limits and preventing infinite loops.
-- Tracking estimated token costs and enforcing spending limits.
-- Implementing human-in-the-loop approval workflows.
-- Designing fallback mechanisms for unexpected execution conditions.
-- Building more predictable and controlled AI agent workflows.
+- Designing autonomous AI agents with controlled execution.
+- Implementing tool permissions and execution limits.
+- Monitoring token usage and estimated API costs.
+- Building human-in-the-loop approval mechanisms.
+- Handling invalid tool calls and unexpected execution conditions.
+- Designing evaluation datasets and benchmarking AI agents.
+- Measuring accuracy, execution time, and API cost.
+- Understanding the importance of reliability and safety in agentic AI systems.
 
 ## Future Enhancements
 
 Potential improvements include:
 
-- **Configurable Guardrails:** Allow users to configure execution limits and spending thresholds dynamically.
-- **Detailed Cost Reports:** Display token consumption and estimated API costs for each execution.
-- **Research Quality Validation:** Validate source references and factual claims before generating the final brief.
-- **Audit Logging:** Maintain detailed logs of tool calls, blocked actions, and approval decisions.
-- **Web Dashboard:** Provide a graphical interface for monitoring agent execution and guardrail activity.
-- **Multiple Report Formats:** Support exporting approved reports as PDF or Markdown files.
+- **Advanced Evaluation:** Expand the benchmark with more companies and diverse research scenarios.
+- **Source Verification:** Automatically validate source URLs and verify factual claims against retrieved content.
+- **Detailed Cost Analytics:** Generate per-step token and API cost reports.
+- **Audit Logging:** Record tool calls, blocked actions, execution limits, and approval decisions.
+- **Interactive Dashboard:** Build a web interface to monitor agent execution and evaluation results.
+- **Report Export:** Allow approved business briefs to be exported as PDF and Markdown documents.
 
+---
 
 
 ---
 
-*Guarded Business Research Agent – Building safer, more controlled, and cost-aware autonomous AI systems.*
+*Building autonomous AI agents with safety, accountability, and measurable performance.*
